@@ -3,11 +3,15 @@ package club.boyuan.official.teammatching.common.utils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * JWT工具类
@@ -19,13 +23,21 @@ public class JwtUtils {
      * 通过Keys.secretKeyFor(SignatureAlgorithm.HS512)生成，确保符合RFC 7518安全标准
      */
     private static final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS512);
-    
+    private static final String SERVER_SECRET =
+            Objects.requireNonNull(
+                    System.getenv("JWT_SERVER_SECRET"),
+                    "环境变量 JWT_SERVER_SECRET 未配置"
+            );
+    private static final Key SERVER_SECRET_KEY =
+            Keys.hmacShaKeyFor(
+                    Decoders.BASE64.decode(SERVER_SECRET)
+            );
     /**
      * JWT过期时间(毫秒) - 24小时
      */
     private static final long EXPIRATION_TIME = 24 * 60 * 60 * 1000;
     /**
-     * 生成JWT令牌
+     * 生成用户JWT令牌
      * @param userId 用户ID
      * @return JWT令牌
      */
@@ -44,6 +56,26 @@ public class JwtUtils {
                 .signWith(SECRET_KEY)
                 .compact();
     }
+
+    /**
+     * 生成服务器JWT令牌
+     * @param clientId 服务器ID
+     * @return JWT令牌
+     */
+    public static String generateServerToken(String clientId) {
+        Date now = new Date();
+
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("type", "server");
+        claims.put("clientId", clientId);
+
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(clientId)
+                .setIssuedAt(now)
+                .signWith(SERVER_SECRET_KEY)
+                .compact();
+    }
     
     /**
      * 解析JWT令牌
@@ -53,6 +85,19 @@ public class JwtUtils {
     public static Claims parseToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(SECRET_KEY)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+    }
+
+    /**
+     * 解析服务器JWT令牌
+     * @param token JWT令牌
+     * @return Claims对象
+     */
+    public static Claims parseServerToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(SERVER_SECRET_KEY)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
