@@ -11,12 +11,15 @@ name: CI/CD Deploy
 
 on:
   push:
+    # 有代码被合并到main分支时触发
     branches:
       - main
+    # 忽略所有markdown文件与文档目录下的内容
     paths-ignore:
       - '**.md'
       - 'docs/**'
   pull_request:
+    # PR 时先运行CI，
     branches:
       - main
   workflow_dispatch:

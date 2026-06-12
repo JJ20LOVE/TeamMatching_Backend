@@ -2,6 +2,7 @@ package club.boyuan.official.teammatching.controller;
 
 import club.boyuan.official.teammatching.common.annotation.NeedAuth;
 import club.boyuan.official.teammatching.common.annotation.NeedLogin;
+import club.boyuan.official.teammatching.common.annotation.NeedServerAuth;
 import club.boyuan.official.teammatching.common.utils.UserContextUtil;
 import club.boyuan.official.teammatching.dto.request.talent.CreateTalentCardRequest;
 import club.boyuan.official.teammatching.dto.request.talent.TalentInviteRequest;
@@ -87,6 +88,15 @@ public class TalentController {
         TalentPageResponse<TalentCardResponse> response = talentService.listTalents(currentUserId, request);
         return ResponseEntity.ok(CommonResponse.ok(response));
     }
+    @GetMapping("/server/list")
+    @NeedServerAuth
+    @ApiOperation(value = "人才卡片列表(服务器调用)", notes = "人才广场分页列表(服务器调用)")
+    public ResponseEntity<CommonResponse<TalentPageResponse<TalentCardResponse>>> listTalentsForServer(
+            @Valid TalentQueryRequest request) {
+        TalentPageResponse<TalentCardResponse> response = talentService.listTalents(null, request);
+        return ResponseEntity.ok(CommonResponse.ok(response));
+    }
+
 
     @PatchMapping("/card/visibility")
     @NeedLogin

@@ -94,6 +94,20 @@ public class GlobalExceptionHandler {
         log.warn("业务异常: {}", ex.getMessage());
         return ResponseEntity.badRequest().body(response);
     }
+
+
+    /**
+     * 处理未授权异常
+     */
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<Map<String, Object>> handleUnauthorizedException(UnauthorizedException ex) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("code", 401);
+        response.put("message", ex.getMessage());
+
+        log.warn("未授权访问: {}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
     
     /**
      * 处理其他异常
@@ -107,4 +121,6 @@ public class GlobalExceptionHandler {
         log.error("系统异常: ", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
+
+
 }

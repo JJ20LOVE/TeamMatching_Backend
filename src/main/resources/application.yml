@@ -131,3 +131,6 @@ springdoc:
     tags-sorter: alpha
     try-it-out-enabled: true
     filter: true
+# jwt 秘钥配置
+jwt:
+  server-secret: ${JWT_SERVER_SECRET}

@@ -187,8 +187,13 @@ public class TalentServiceImpl implements TalentService {
             return TalentPageResponse.of(Collections.emptyList(), resultPage.getTotal(), resultPage.getSize(),
                     resultPage.getCurrent(), resultPage.getPages());
         }
-
-        Set<Integer> followedUserIds = queryFollowedUserIds(currentUserId, cards);
+        Set<Integer> followedUserIds;
+        if (currentUserId != null) { // 如果存在currentUserId，证明是从前端发来的请求
+            followedUserIds = queryFollowedUserIds(currentUserId, cards);
+        } // 服务端发来的请求不携带currentUserId字段
+        else {
+            followedUserIds = Collections.emptySet(); // 服务端走这个分支，不需要动follow逻辑
+        }
         List<TalentCardResponse> records = cards.stream().map(card -> {
             TalentCardResponse item = new TalentCardResponse();
             item.setCardId(card.getCardId());
